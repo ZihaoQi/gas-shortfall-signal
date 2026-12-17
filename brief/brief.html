@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Do wind forecast misses move short-term European gas? · Zihao Qi</title>
+<style>
+@page{size:A4;margin:14mm 15mm 13mm}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#101418;font-size:9.2pt;line-height:1.42;margin:0}
+a{color:#1d63b8;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:8.2pt;color:#5d6873;border-bottom:1px solid #e3e7ea;padding-bottom:5px}
+.top b{color:#101418;font-size:9pt}
+h1{font-size:19pt;line-height:1.12;margin:12px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:#5d6873;margin:0 0 6px;font-size:9.5pt}
+.links{font-size:8.4pt;margin:0 0 10px}
+.links span{color:#5d6873}
+h2{font-size:11pt;margin:13px 0 5px;letter-spacing:-.005em}
+p{margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}
+.tile{background:#f5f7f8;border-radius:6px;padding:8px 9px}
+.tile b{display:block;font-size:16pt;line-height:1.1}
+.tile span{font-size:7.9pt;color:#3b4650;display:block;margin-top:2px;line-height:1.3}
+.tile.key{background:#e8f1fc}
+.chain{width:100%;border-collapse:collapse;font-size:8.6pt}
+.chain td{padding:5px 6px;border-bottom:1px solid #e3e7ea;vertical-align:top}
+.chain td:first-child{width:30px;color:#257de0;font-weight:700;white-space:nowrap}
+.chain td:nth-child(2){width:31%;font-weight:600}
+.v{font-weight:700}
+.y{color:#1d7a3a}.n{color:#b8401b}.p{color:#8a5a00}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:7.9pt;color:#5d6873;margin-top:3px;line-height:1.35}
+table.res{width:100%;border-collapse:collapse;font-size:8.5pt}
+table.res th{text-align:left;font-weight:600;color:#5d6873;font-size:7.9pt;border-bottom:1px solid #c9d0d6;padding:3px 5px}
+table.res td{padding:4px 5px;border-bottom:1px solid #e3e7ea}
+table.res .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{margin:0 0 6px;padding-left:15px}
+li{margin:0 0 3.5px}
+.page2{break-before:page}
+.foot{font-size:7.6pt;color:#5d6873;border-top:1px solid #e3e7ea;padding-top:5px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><b>Zihao Qi</b><span>Portfolio project · Short-term European gas · December 2026</span></div>
+
+<h1>Do wind forecast misses move short-term European gas?</h1>
+<p class="sub">Four years of public data (2023–2026) · 9 power markets · 5 gas grid operators · Python</p>
+<p class="links"><span>Code:</span> <a href="{{REPO}}">{{REPO_SHORT}}</a> &nbsp;·&nbsp; <span>Interactive report:</span> <a href="{{PAGES}}">{{PAGES_SHORT}}</a></p>
+
+<p>Every evening the power market plans the next day around a wind and solar forecast. When output falls short, gas plants fill part of the gap and burn gas nobody bought the day before. This project tests whether that shows up in gas grids and hub prices early enough for a short-term gas trader to act on it.</p>
+
+<div class="tiles">
+<div class="tile"><b>86%</b><span>of a UK wind shortfall is filled by gas plants (Italy 89%, Germany 16%)</span></div>
+<div class="tile"><b>±78 GWh</b><span>typical daily swing in Europe's extra gas burn from forecast misses</span></div>
+<div class="tile key"><b>t = 3.0</b><span>UK misses move the NBP price: +€0.07/MWh per GW of shortfall known at 10:00</span></div>
+<div class="tile"><b>≈ €0</b><span>earned by simple daily trading rules after costs: the edge, if any, is intraday</span></div>
+</div>
+
+<h2>The chain, step by step</h2>
+<table class="chain">
+<tr><td>1–2</td><td>Wind and solar miss the forecast, and gas plants fill part of the gap</td><td><span class="v y">Yes.</span> Gas fills 86–89% of a miss in the UK and Italy, about a third in Spain and Benelux, 11–16% in Germany, France, Poland and Austria, where imports, coal or hydro take the rest.</td></tr>
+<tr><td>3</td><td>The miss is visible by 10:00</td><td><span class="v p">Partly.</span> Output is published about an hour late, so at 10:00 a trader sees 06:00–09:00. That predicts the rest of the day with a correlation of 0.33 (Netherlands) to 0.72 (UK).</td></tr>
+<tr><td>4</td><td>The gas grid goes short and the operator buys</td><td><span class="v y">Yes in the UK and Germany.</span> National Gas buys more and sells less on UK shortfall days. The Dutch grid does the opposite and runs long.</td></tr>
+<tr><td>5</td><td>Gas prices move</td><td><span class="v p">Yes, but small.</span> Only the UK's own miss moves its own hub (NBP). Elsewhere it takes Europe's misses added together: about €0.14/MWh on a typical day.</td></tr>
+<tr><td>6</td><td>A trader can make money</td><td><span class="v n">Not on daily data.</span> The best rule, buying next-day NBP after a large Europe-wide shortfall, is right 56% of the time at +€0.13/MWh after costs, but that could be luck (t 1.7).</td></tr>
+</table>
+
+<div class="g2" style="margin-top:12px">
+<figure>{{FIG_GAS}}<figcaption><b>Share of a renewables shortfall filled by gas plants</b>, from hourly regressions controlling for time of day, month and expected demand (all t &gt; 15). Grey: typical daily swing in extra gas burn, GWh. UK: wind only.</figcaption></figure>
+<figure>{{FIG_UK}}<figcaption><b>UK grid operator on shortfall days.</b> Gas days ranked into fifths by the 10:00 wind shortfall; share of days National Gas bought or sold gas. +3.0 percentage points of buying per GW (t 4.0).</figcaption></figure>
+</div>
+
+<div class="page2">
+<h2 style="margin-top:0">Headline results</h2>
+<table class="res">
+<tr><th>Signal known at 10:00</th><th>Outcome that gas day</th><th class="r">Effect</th><th class="r">t</th></tr>
+<tr><td>UK wind shortfall</td><td>National Gas buys gas</td><td class="r">+3.0 pp per GW</td><td class="r"><b>4.0</b></td></tr>
+<tr><td>Dutch shortfall</td><td>Germany's THE buys gas</td><td class="r">−5.2 pp per typical day</td><td class="r"><b>−5.0</b></td></tr>
+<tr><td>UK wind shortfall</td><td>NBP price change</td><td class="r">+€0.07/MWh per GW</td><td class="r"><b>3.0</b></td></tr>
+<tr><td>Europe total (9 countries)</td><td>French PEG price change</td><td class="r">+€0.14/MWh per typical day</td><td class="r"><b>3.2</b></td></tr>
+<tr><td>Europe total</td><td>Next-day German THE price</td><td class="r">+€0.11/MWh per typical day</td><td class="r"><b>3.2</b></td></tr>
+<tr><td>German shortfall</td><td>THE buys gas</td><td class="r">+1.7 pp per GW</td><td class="r">2.8</td></tr>
+<tr><td>German shortfall</td><td>THE price change</td><td class="r">+€0.01/MWh per GW</td><td class="r">0.5</td></tr>
+</table>
+<p style="font-size:7.9pt;color:#5d6873;margin-top:4px">pp: percentage points of probability. A typical day is one standard deviation of the signal. Below |t| ≈ 2 an effect could be luck; the first two rows also clear a strict bar for the 160 tests run (|t| &gt; 3.6).</p>
+
+<h2>What it means for a short-term gas desk</h2>
+<ul>
+<li><b>Watch Europe's miss in GWh of gas, and the UK above all.</b> Germany has the most wind, but the UK, Italy, Spain and the Netherlands are where gas plants take up the slack. The UK alone makes up most of Europe's daily swing.</li>
+<li><b>Know which way each grid leans.</b> On shortfall days the UK and German grids run short and their operators buy. The Dutch grid runs long, and a Dutch shortfall even makes THE less likely to buy. That matters for a shipper's balancing position and imbalance charges.</li>
+<li><b>Act early or not at all.</b> The information lands between 07:00 and 10:00 and is mostly absorbed in daily prices. National Gas trades mostly in the last six hours of the gas day, which points to an evening within-day test at NBP.</li>
+</ul>
+
+<h2>How it was tested</h2>
+<ul>
+<li><b>No look-ahead.</b> Signals use only data published by 10:00 on gas days (06:00–06:00). UK forecasts come point-in-time from every published version; assuming one more hour were known would have overstated persistence (Germany: 0.61 against an honest 0.53).</li>
+<li><b>Many tests, strict bar.</b> 160 signal-outcome pairs per signal type, with robust standard errors (Newey–West for hourly data) and a Bonferroni threshold. 27 tests have |t| &gt; 2 where chance would give about 7.</li>
+<li><b>Robustness.</b> Results checked by year, by season, with weekday effects removed, with extreme days dropped and leaving out each country in turn.</li>
+<li><b>Costs.</b> Trading rules pay €0.05–0.10/MWh per trade. One rule that looked profitable on TTF (58% right, +€0.24/MWh) fell to 53% and +€0.10 once the UK was added: one good backtest is fragile.</li>
+</ul>
+
+<h2>Limits and next steps</h2>
+<ul>
+<li>Prices are daily; the reaction, if any, happens within hours. Next test: hourly within-day trades at NBP, TTF and THE, timed to when output data is published.</li>
+<li>Outside the UK, actual output is the later, revised figure. Italy's published actuals look partly modelled, and Italian gas prices await access to the GME exchange's API.</li>
+<li>A recorder that keeps every published version of the data is included, to make future backtests fully point-in-time.</li>
+</ul>
+
+<h2>Built with</h2>
+<p>Python (pandas, NumPy, Matplotlib), about 1,500 lines across downloaders, analysis and report scripts; an interactive HTML report. Data: Elexon (UK power), Energy-Charts/Fraunhofer ISE (continental power), National Gas, Trading Hub Europe, NaTran, MIBGAS/Enagás and Gasunie Transport Services (gas balancing and prices).</p>
+
+<p class="foot">Independent portfolio project, not affiliated with any company or data provider named. Full method, every test and the code: {{REPO_SHORT}}.</p>
+</div>
+</body>
+</html>

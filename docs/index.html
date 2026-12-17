@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewables shortfall gas signal</title>
+<meta name="claude:search" content="A short-term gas research note testing, across nine European markets from 2023 to 2026, whether wind and solar forecast misses make gas plants burn more, whether that is visible by 10:00, how gas grid operators react, whether gas prices move, and whether a trader could profit. Step-by-step structure with country tables, a Dutch hourly chart, robustness checks, a trading-rule backtest and a full results grid. Clean white research-note design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+<style>
+/* VOICE work: a short-term gas research note, answer first, one step per section
+   IDEA the chain a trader would follow: forecast miss -> gas burn -> visible by 10:00 -> system -> price -> tradable
+   PICTURE what fills a missing gigawatt, then the two scatters that make the case
+   COLOUR white ground, ink, one yellow slab behind the key figure, blue and orange series
+   TYPE Manrope throughout
+   LAYOUT finding and figures across the top, charts in pairs, method and next steps below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5d6873,#a3adb6);--ln:light-dark(#e3e7ea,#2a333b);--p2:light-dark(#f5f7f8,#182027);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--hi:#ffd84a;--neg:light-dark(#c62f30,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800;max-width:24ch}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+p{max-width:72ch;margin:0 0 12px}
+.lede{font-size:18px;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin:24px 0 8px}
+.fg{border-top:2px solid var(--ink);padding-top:8px}
+.fg b{display:block;font-size:clamp(26px,3.2vw,36px);line-height:1.1;font-weight:800;white-space:nowrap}
+.fg.key b{background:var(--hi);color:#101418;display:inline-block;padding:0 8px}
+.fg span{font-size:14px;color:var(--mut);display:block;margin-top:4px}
+.sec{margin-top:44px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+@media(max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Manrope,sans-serif;fill:var(--mut)}
+.bars .br{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.bars .tr{height:22px;background:var(--p2);border-radius:4px;position:relative}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--s1)}
+.bars:not(.q) .br:last-child .tr i{background:var(--mut);opacity:.55}
+.bars .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;display:none;z-index:2}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:4px 0 8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+pre{background:var(--p2);padding:12px;border-radius:6px;overflow-x:auto}
+ol li,ul li{max-width:72ch;margin-bottom:6px}
+#err{color:var(--neg)}
+.qb{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;margin:12px 0;font-size:15px}
+.qb .pr{display:grid;gap:3px}.qb .row{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center}
+.qb .tr{height:16px;background:var(--p2);border-radius:4px;position:relative}.qb .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.qb .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+#qwrap{position:relative}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table.hm{border-collapse:separate;border-spacing:2px;font-size:13px;width:auto}
+table.hm th{font-size:12px;font-weight:700;color:var(--mut);padding:4px 6px;text-align:center;vertical-align:bottom;border:0}
+table.hm th.rl{text-align:left}table.hm td{padding:0;border:0}
+table.hm td.c{width:62px;height:34px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;cursor:default;color:var(--ink)}
+table.hm td.c.sig{font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}
+table.hm td.rn{padding-right:8px;white-space:nowrap;font-weight:600}
+#hmwrap{position:relative}
+.hmleg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.hmleg .bar{width:180px;height:10px;border-radius:4px;background:linear-gradient(90deg,color-mix(in oklab,var(--s1) 65%,var(--p2)),var(--p2),color-mix(in oklab,var(--s2) 65%,var(--p2)))}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bars .br{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px;font-size:14px}}
+
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 8px;counter-reset:st}
+.chain a{display:block;text-decoration:none;color:var(--ink);border-top:3px solid var(--ink);padding:8px 2px 0;font-size:14px;line-height:1.35}
+.chain a b{display:block;font-size:13px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.chain a:hover{border-color:var(--s1)}
+@media(max-width:820px){.chain{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.verdict{border-left:3px solid var(--ink);padding:2px 0 2px 12px;margin:14px 0 0;max-width:72ch}
+dl.gl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:6px 16px;margin:8px 0 0;font-size:15px}
+dl.gl dt{font-weight:700}dl.gl dd{margin:0;color:var(--ink)}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+details.box{border:1px solid var(--ln);border-radius:6px;padding:10px 14px;margin-top:16px}
+details.box summary{cursor:pointer;font-weight:700}
+.appx{border-top:2px solid var(--ink);padding-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="mut small">Short-term gas research note · 9 European power markets, 5 gas grid operators · gas days 2023 – 2026 · free public data</p>
+<h1>When wind and solar miss their forecast, gas burns more and prices tick up, but too little to trade on daily data</h1>
+<p class="lede">Every evening the market plans tomorrow around a wind and solar forecast. When the weather undershoots it, gas plants fill part of the gap and burn gas nobody bought the day before. This note follows that chain across nine European markets over four years, step by step, and asks whether a short-term gas trader could use it.</p>
+<div class="figs" id="figs"><div class="fg"><b>…</b><span>Loading data</span></div></div>
+<p id="err"></p>
+
+<div class="sec">
+<h2>The answer in one paragraph</h2>
+<p id="answer"></p>
+</div>
+
+<div class="sec">
+<h2>The chain this note tests</h2>
+<p class="mut">Each step is one section. A link can hold while the next one breaks, so each section ends with a one-line verdict.</p>
+<nav class="chain" aria-label="Steps">
+<a href="#s1"><b>Step 1</b>Wind and solar miss the forecast</a>
+<a href="#s2"><b>Step 2</b>Gas plants fill part of the gap</a>
+<a href="#s3"><b>Step 3</b>The miss is visible by 10:00</a>
+<a href="#s4"><b>Step 4</b>The gas grid goes short or long</a>
+<a href="#s5"><b>Step 5</b>Gas prices move</a>
+<a href="#s6"><b>Step 6</b>A trader can make money</a>
+</nav>
+<details class="box"><summary>Terms used in this note</summary>
+<dl class="gl">
+<dt>Shortfall</dt><dd>Day-ahead forecast of wind and solar output minus what was actually produced. Positive means less renewable power than planned.</dd>
+<dt>Gas day</dt><dd>Gas is delivered and priced per day from 06:00 to 06:00 the next morning. Every daily number here uses gas days.</dd>
+<dt>Day-ahead and within-day</dt><dd>Day-ahead gas is bought the day before delivery; within-day gas is bought during the gas day itself. A surprise during the day can only show up in within-day prices and in the next day's price.</dd>
+<dt>Hubs</dt><dd>Virtual trading points with one price each: TTF (Netherlands, Europe's benchmark), THE (Germany), PEG (France), PVB (Spain), NBP (UK).</dd>
+<dt>Grid operator</dt><dd>The company that keeps a country's gas network balanced, buying gas when the market as a whole is short and selling when it is long: Trading Hub Europe in Germany, NaTran in France, Enagás in Spain, Gasunie Transport Services (GTS) in the Netherlands, National Gas in the UK.</dd>
+<dt>Extra gas burn</dt><dd>Shortfall × share filled by gas plants × hours ÷ 50% plant efficiency, in GWh of gas. It puts countries on one scale and lets them be added up.</dd>
+<dt>Europe total</dt><dd>The extra gas burn of all nine countries added together for the same gas day.</dd>
+<dt>t-statistic (t)</dt><dd>How clearly an effect stands out from noise. Roughly: below 2 could be luck; above 3 is hard to explain by luck, even after running many tests.</dd>
+<dt>1 SD</dt><dd>One standard deviation: the size of a typical day's move.</dd>
+</dl>
+</details>
+</div>
+
+<div class="sec" id="s1">
+<p class="step">Steps 1 and 2</p>
+<h2>Forecasts miss every day, and gas fills most of the gap in Italy and the UK, a third in Spain and Benelux, a sixth in Germany</h2>
+<p class="mut">For each country: the share of a 1 GW renewables shortfall that gas plants make up (hourly regression, controlling for time of day, month and expected demand), the source that fills most of the rest, and how much extra gas a typical day's miss burns.</p>
+<div class="scroll"><table id="ctab"></table></div>
+<p class="small mut" style="margin-top:8px" id="cnote"></p>
+<p class="verdict" id="v12"></p>
+</div>
+
+<div class="sec g2" id="s3">
+<div>
+<p class="step">Step 3</p>
+<h2>By 10:00 a trader can see about half of the day's miss</h2>
+<p>Output data is published about an hour late, so at 10:00 you know what happened from 06:00 to 09:00. That morning shortfall predicts the shortfall for the rest of the day with a correlation of 0.3 to 0.7, depending on the country. Weather systems persist, but forecasts are also corrected during the day.</p>
+<div class="scroll"><table id="ttab"></table></div>
+<p class="small mut" style="margin-top:8px">The first column shows what you would wrongly get by assuming 09:00–10:00 is already known. Using it would flatter every later test, so this note does not.</p>
+</div>
+<div>
+<p class="mut" style="margin-top:28px">Germany as an example. Each dot is a gas day: shortfall 06:00–09:00 against 10:00–22:00, in GW.</p>
+<div class="leg"><span><i style="background:var(--s1)"></i>Gas day</span><span><i style="background:var(--ink);border-radius:0;height:2px;vertical-align:4px"></i>Best-fit line</span></div>
+<div class="fig"><svg id="sc1" role="img" aria-label="Germany: morning shortfall against rest-of-day shortfall"></svg><div class="tip" id="tip1"></div></div>
+</div>
+<p class="verdict" id="v3" style="grid-column:1/-1"></p>
+</div>
+
+<div class="sec" id="s4">
+<p class="step">Step 4</p>
+<h2>The gas grid notices: the UK and German grids run short, the Dutch grid runs long</h2>
+<p class="mut">If gas plants burn gas nobody nominated, the grid should run short and its operator should buy. Change in the chance that each operator buys or sells on a gas day, per GW of that country's 10:00 shortfall.</p>
+<div class="scroll"><table id="gtab"></table></div>
+<div class="g2" style="margin-top:24px">
+<div>
+<h3 style="margin:0 0 4px;font-size:17px">Germany: as expected, THE buys more often on shortfall days</h3>
+<p class="mut small">Gas days ranked into fifths by the 10:00 shortfall. Share of days on which THE bought gas at all, and on which it only sold.</p>
+<div class="leg"><span><i style="background:var(--s1)"></i>THE bought gas</span><span><i style="background:var(--s2)"></i>THE only sold gas</span></div>
+<div id="qwrap"><div id="qbars"></div><div class="tip" id="tip4"></div></div>
+</div>
+<div>
+<h3 style="margin:0 0 4px;font-size:17px">Netherlands: the system absorbs it, hour by hour</h3>
+<p class="mut small">The Dutch grid's running position (GWh, negative = short) and the Dutch shortfall the same hour (GW). GTS only publishes this history from <span id="nlfrom"></span>.</p>
+<div class="fig" style="min-height:170px"><svg id="nl1" role="img" aria-label="Dutch grid position, hourly"></svg><div class="tip" id="tip6"></div></div>
+<div class="fig" style="min-height:140px;margin-top:6px"><svg id="nl2" role="img" aria-label="Dutch renewables shortfall, hourly"></svg><div class="tip" id="tip7"></div></div>
+</div>
+</div>
+<div class="g2" style="margin-top:24px">
+<div>
+<h3 style="margin:0 0 4px;font-size:17px">UK: National Gas buys more and sells less on shortfall days</h3>
+<p class="mut small">Gas days ranked into fifths by the UK's 10:00 wind shortfall. Share of days on which National Gas bought gas, and on which it sold.</p>
+<div class="leg"><span><i style="background:var(--s1)"></i>National Gas bought gas</span><span><i style="background:var(--s2)"></i>National Gas sold gas</span></div>
+<div id="qwrap2"><div id="qbars2"></div><div class="tip" id="tip9"></div></div>
+</div>
+<div><p id="uknote" style="margin-top:28px"></p></div>
+</div>
+<p id="nlnote" style="margin-top:16px"></p>
+<p class="verdict" id="v4"></p>
+</div>
+
+<div class="sec g2" id="s5">
+<div>
+<p class="step">Step 5</p>
+<h2>Only the UK's own miss moves its own gas price; elsewhere it takes Europe's misses added together</h2>
+<p class="mut">Each row regresses a daily price change on a shortfall known at 10:00. A single country is measured per GW of its own shortfall; the Europe total per typical day (1 SD = <span id="esd"></span> GWh of extra gas).</p>
+<div class="scroll"><table id="ptab"></table></div>
+</div>
+<div>
+<h2 style="margin-top:24px">The Europe-wide effect survives the usual checks</h2>
+<p class="mut">Effect of a typical Europe-wide shortfall, € per MWh, with t.</p>
+<div class="scroll"><table id="rtab"></table></div>
+</div>
+<p class="verdict" id="v5" style="grid-column:1/-1"></p>
+</div>
+
+<div class="sec g2" id="s6">
+<div>
+<p class="step">Step 6</p>
+<h2>A simple daily rule earns nothing after costs</h2>
+<p class="mut">At 10:00, buy the next gas day after an unusually large Europe-wide shortfall and sell after an unusually large surplus (the 30% of days with the biggest misses either way), settle against the next day's price, paying €<span id="ncost"></span>/MWh per trade. Cumulative € per MWh traded.</p>
+<div class="leg" id="nleg"></div>
+<div class="fig"><svg id="ncum" role="img" aria-label="Cumulative profit of the rule at three hubs: Spain, THE and NBP"></svg><div class="tip" id="tip5"></div></div>
+</div>
+<div>
+<h2 style="margin-top:24px">Why there is no edge in daily data</h2>
+<ul>
+<li><b>The effect is smaller than the cost of trading.</b> About €0.10–0.15/MWh on a typical day, against €0.05–0.10 to get in and out and a daily price that moves €1–2.</li>
+<li><b>Daily prices average away the news.</b> A day's price blends trades from before and after a miss became visible. Whatever reaction there is happens in the hours after the data lands, and only paid tick data shows that.</li>
+<li><b>Misses in different countries cancel.</b> Forecast errors across the nine countries are barely related (average correlation <span id="pc"></span>), so on most days Europe's total is small.</li>
+<li><b>The best lead is NBP.</b> Buying next-day NBP after a large Europe-wide shortfall was right on <span id="nbphit"></span> of trades at <span id="nbppnl"></span>/MWh after costs, but that is not distinguishable from luck (t <span id="nbpt"></span>). A TTF lead that looked promising before the UK was added (58% hit, +€0.24) shrank to <span id="ttfl"></span> once the UK joined the Europe total, a reminder of how fragile one good backtest is.</li>
+</ul>
+</div>
+<p class="verdict" id="v6" style="grid-column:1/-1"></p>
+</div>
+
+<div class="sec">
+<h2>What this means for a short-term gas desk</h2>
+<ol>
+<li><b>Watch Europe's renewables miss, not one country's, and the UK above all.</b> Germany is where the wind is, but the UK, Italy, Spain and the Netherlands are where gas plants take up the slack. The UK alone makes up most of Europe's swing in GWh of gas. A single dashboard summing the miss across countries in GWh of gas is the useful number.</li>
+<li><b>Act early in the day, or not at all.</b> The information arrives between 07:00 and 10:00 and is mostly priced in by the daily settlement. The trade, if there is one, is within-day in the first hours, with tick data.</li>
+<li><b>Know which way each grid leans.</b> On shortfall days the UK and German grids run short and National Gas and THE buy; the Dutch grid runs long and GTS buys less. For a shipper's balancing position and its imbalance charges, that difference matters more than the price.</li>
+<li><b>Treat the UK, Italy and Spain as the most exposed gas markets.</b> Their gas fleets take the largest share of a renewables miss and the largest swing in GWh. NBP is the one hub where a single country's miss shows up in its own price.</li>
+</ol>
+<h2 style="margin-top:28px">Open questions and next steps</h2>
+<ul>
+<li>Why does the Dutch grid run long on shortfall days, and why does a Dutch shortfall make THE less likely to buy (t −5.0)? A longer hourly history from GTS would show when in the day the position turns.</li>
+<li>Test the morning signal on hourly within-day trades at TTF and THE, timed to the minute the output data is published.</li>
+<li>Add Italian hub prices (GME data, pending API access).</li>
+<li>National Gas trades mostly in the last six hours of the gas day. Test whether NBP within-day prices in the evening respond to the morning wind miss.</li>
+<li>Rerun the backtest on data recorded as it was published, to remove the last look-ahead from revised data.</li>
+</ul>
+</div>
+
+<div class="sec appx" id="grid">
+<p class="step">Appendix A</p>
+<h2>Every signal against every price</h2>
+<p class="mut">Each cell is one regression; the number is its t-statistic. Orange: a larger shortfall goes with a higher price or more buying; blue: lower. Outlined cells clear a strict bar for running this many tests (|t| above <span id="bonf"></span>). Hover for the effect size and, for prices, the trading rule's result after costs.</p>
+<div class="seg" role="group" aria-label="Signal"><button data-k="morning" aria-pressed="true">Shortfall known at 10:00</button><button data-k="intraday" aria-pressed="false">Intraday forecast update</button><button data-k="wholeday" aria-pressed="false">Whole-day shortfall (hindsight)</button></div>
+<div class="scroll" id="hmwrap"><table class="hm" id="hm"></table><div class="tip" id="tip8"></div></div>
+<div class="hmleg"><span>t −4</span><span class="bar"></span><span>+4</span><span id="hmcount"></span></div>
+<p class="small mut" id="hmnote" style="margin-top:8px"></p>
+</div>
+
+<div class="sec g2 appx">
+<div>
+<p class="step">Appendix B</p>
+<h2>Data and method</h2>
+<ul class="small">
+<li><b>Power, UK:</b> Elexon Insights (BMRS): every published wind forecast (WINDFOR), half-hourly output by fuel (FUELHH) and the national demand forecast (NDF). Forecasts are taken as published by 16:00 UTC the day before (day-ahead) and by 09:00 UTC on the day (intraday), so the UK forecasts are free of look-ahead.</li>
+<li><b>Power, elsewhere:</b> Energy-Charts (Fraunhofer ISE) for Germany, Italy, Netherlands, Spain, Belgium, France, Poland and Austria: day-ahead and intraday wind and solar forecasts, expected demand, and actual output by fuel, 15-minute values averaged to hours. Germany: <span id="nh"></span> hours.</li>
+<li><b>Gas:</b> THE imbalance prices (Germany), NaTran balancing prices and interventions (France), MIBGAS day-ahead, within-day and Enagás balancing prices (Spain), GTS hourly grid position and balancing trades (Netherlands), National Gas system average price and balancing trades by six-hour block (UK, converted at a fixed €1.16/£), TTF front-month from Yahoo Finance.</li>
+<li><b>Gas share:</b> hourly regression of each fuel's output on the shortfall, with hour-of-day, month and expected residual demand controls. Net imports are cross-border trading as published.</li>
+<li><b>Statistics:</b> robust (heteroskedasticity-consistent) t-statistics; Newey–West for hourly Dutch data. The trading rule takes the top and bottom 30% of days by signal.</li>
+</ul>
+</div>
+<div>
+<h2 style="margin-top:24px">Limits to keep in mind</h2>
+<ul class="small">
+<li><b>Revised data.</b> Actual output is the later, corrected value, and the intraday forecast archive may hold a later update than the one available at 10:00. Both flatter the results a little.</li>
+<li><b>Italy.</b> Its day-ahead forecast tracks actual output almost perfectly (r 0.99 hour by hour), so its published actuals may partly be modelled. Its intraday forecast tracks output worse than day-ahead and is left out, as is the Dutch one, which copies day-ahead.</li>
+<li><b>Many tests.</b> More than 300 regressions were run. Only results that clear the strict bar are treated as findings.</li>
+<li><b>UK.</b> Wind only: most UK solar is not metered, so it is left out. The wind forecast covers more than metered output (by about 1.1 GW on average), partly because of wind farms paid to switch off when Scottish lines are congested; gas in England replaces that power, so it is partly a real shortfall. The day-ahead demand forecast is filled from neighbouring hours for 04:00 UTC, which it does not reach.</li>
+<li><b>Prices.</b> All price data is daily, except a free TTF series whose hours mostly have no trades.</li>
+</ul>
+<h2 style="margin-top:20px">Rerun it</h2>
+<pre>cd gas-shortfall-signal
+.venv/bin/python fetch.py 2023-01 2026-12
+.venv/bin/python fetch_eu.py it,nl,es,be,fr,pl,at 2023 2026
+.venv/bin/python fetch_uk.py 2023 2026
+.venv/bin/python analysis.py && .venv/bin/python analysis_the.py
+.venv/bin/python analysis_markets.py && .venv/bin/python robust_eu.py
+.venv/bin/python nextday_eu.py && .venv/bin/python analysis_nl.py
+.venv/bin/python analysis_all.py && .venv/bin/python build_report.py</pre>
+</div>
+</div>
+<p class="small mut" style="margin-top:40px">Independent portfolio project. Not affiliated with Fraunhofer ISE, Trading Hub Europe, NaTran, MIBGAS, Gasunie Transport Services, National Gas or Elexon.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=0)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sg=(x,d)=>(x>0?'+':x<0?'−':'')+f(Math.abs(x),d);
+let D=null;
+function scatter(svg,tip,pts,o){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!pts.length)return;const m={l:52,r:12,t:10,b:40};
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))];};
+ const x0=q(xs,.005),x1=q(xs,.995),y0=q(ys,.005),y1=q(ys,.995);
+ const X=x=>m.l+(Math.min(Math.max(x,x0),x1)-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>m.t+(y1-Math.min(Math.max(y,y0),y1))/(y1-y0)*(H-m.t-m.b);
+ const n=pts.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;pts.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;});const b=sxy/sxx,a=my-b*mx;
+ const tick=(lo,hi,k)=>{const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/k)));const s=[1,2,5,10].map(z=>z*st).find(z=>(hi-lo)/z<=k)||st*10;const out=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)out.push(+v.toFixed(6));return out;};
+ let g='';
+ tick(y0,y1,5).forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${f(v,Math.abs(v)<1&&v!==0?1:0)}</text>`;});
+ tick(x0,x1,W<520?4:7).forEach(v=>{g+=`<text x="${X(v)}" y="${H-22}" text-anchor="middle">${f(v,0)}</text>`;});
+ g+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" stroke-opacity=".5"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-opacity=".5"/>`;
+ g+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">${o.xl}</text><text transform="translate(12,${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ g+=pts.map(([x,y])=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3" fill="${o.c}" fill-opacity=".45"/>`).join('');
+ g+=`<line x1="${X(x0)}" y1="${Y(a+b*x0)}" x2="${X(x1)}" y2="${Y(a+b*x1)}" stroke="var(--ink)" stroke-width="2"/>`;
+ const r=o.r;g+=`<text x="${W-m.r-6}" y="${m.t+16}" text-anchor="end" style="fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px">r = ${f(r,2)}, n = ${f(n)}</text>`;
+ svg.innerHTML=g;
+ svg.onpointermove=e=>{const bx=svg.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;let best=null,bd=400;pts.forEach(p=>{const d=(X(p[0])-px)**2+(Y(p[1])-py)**2;if(d<bd){bd=d;best=p;}});
+  if(!best){tip.style.display='none';return;}tip.style.display='block';tip.textContent=`${best[2]}: ${o.tx(best)}`;tip.style.left=Math.min(px+12,W-tip.offsetWidth-4)+'px';tip.style.top=Math.max(py-34,0)+'px';};
+ svg.onpointerleave=()=>{tip.style.display='none';};}
+function line(svg,tip,series){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const m={l:52,r:110,t:10,b:30};
+ const all=series.flatMap(s=>s.pts);const ts=all.map(p=>Date.parse(p[0])),t0=Math.min(...ts),t1=Math.max(...ts);let y0=Math.min(0,...all.map(p=>p[1])),y1=Math.max(0,...all.map(p=>p[1]));const pad=(y1-y0)*.08;y0-=pad;y1+=pad;
+ const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=y=>m.t+(y1-y)/(y1-y0)*(H-m.t-m.b);let g='';
+ for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${f(v,0)}</text>`;}
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+ const yrs=[];for(let y=new Date(t0).getFullYear();y<=new Date(t1).getFullYear();y++){const t=Date.parse(y+'-07-01');if(t>t0&&t<t1)yrs.push([t,y]);}
+ yrs.forEach(([t,y])=>{g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${y}</text>`;});
+ const ends=[];series.forEach(s=>{g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${s.pts.map(p=>X(Date.parse(p[0])).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;const p=s.pts[s.pts.length-1];ends.push([Y(p[1]),s,p]);});
+ ends.sort((a,b)=>a[0]-b[0]);for(let i=1;i<ends.length;i++)if(ends[i][0]-ends[i-1][0]<18)ends[i][0]=ends[i-1][0]+18;
+ ends.forEach(([y,s,p])=>{g+=`<text x="${W-m.r+6}" y="${y+4}" style="fill:var(--ink)">${s.n} ${f(p[1],1)}</text>`;});
+ g+=`<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" style="display:none"/>`;svg.innerHTML=g;
+ svg.onpointermove=e=>{const bx=svg.getBoundingClientRect(),px=e.clientX-bx.left;if(px<m.l||px>W-m.r){tip.style.display='none';return;}const t=t0+(px-m.l)/(W-m.l-m.r)*(t1-t0);const xh=svg.querySelector('#xh');xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.style.display='';
+  const vals=series.map(s=>{let b=s.pts[0];for(const p of s.pts){if(Date.parse(p[0])<=t)b=p;else break;}return `${s.n}: ${f(b[1],1)}`;});tip.style.display='block';tip.textContent=new Date(t).toISOString().slice(0,10)+' · '+vals.join(' · ');tip.style.left=Math.min(px+12,W-tip.offsetWidth-4)+'px';tip.style.top='8px';};
+ svg.onpointerleave=()=>{tip.style.display='none';const xh=svg.querySelector('#xh');if(xh)xh.style.display='none';};}
+function ts(svg,tip,pts,o){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!pts.length)return;const m={l:52,r:12,t:8,b:o.axis?24:8};
+ const t=pts.map(p=>Date.parse(p[0])),t0=Math.min(...t),t1=Math.max(...t);let y0=Math.min(0,...pts.map(p=>p[1])),y1=Math.max(0,...pts.map(p=>p[1]));const pd=(y1-y0)*.06;y0-=pd;y1+=pd;
+ const X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);let g='';
+ for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${f(v,0)}</text>`;}
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+ if(o.axis){for(let d=new Date(t0);d<=new Date(t1);d.setDate(d.getDate()+7)){const x=X(d.getTime());g+=`<text x="${x}" y="${H-6}" text-anchor="middle">${d.getDate()} ${d.toLocaleString('en-GB',{month:'short'})}</text>`;}}
+ g+=`<polyline fill="none" stroke="${o.c}" stroke-width="2" points="${pts.map((p,i)=>X(t[i]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+ g+=`<text x="${m.l+6}" y="${m.t+14}" style="fill:var(--ink);font-weight:700">${o.n}</text><line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" style="display:none"/>`;svg.innerHTML=g;
+ svg.onpointermove=e=>{const bx=svg.getBoundingClientRect(),px=e.clientX-bx.left;if(px<m.l||px>W-m.r){tip.style.display='none';return;}const tt=t0+(px-m.l)/(W-m.l-m.r)*(t1-t0);let k=0;while(k<t.length-1&&t[k+1]<=tt)k++;
+  const xh=svg.querySelector('.xh');xh.setAttribute('x1',X(t[k]));xh.setAttribute('x2',X(t[k]));xh.style.display='';tip.style.display='block';tip.textContent=`${pts[k][0].replace('T',' ')}: ${o.n} ${sg(pts[k][1],1)} ${o.u}`;tip.style.left=Math.min(px+12,W-tip.offsetWidth-4)+'px';tip.style.top='4px';};
+ svg.onpointerleave=()=>{tip.style.display='none';const xh=svg.querySelector('.xh');if(xh)xh.style.display='none';};}
+let HK='morning';
+function hmFill(){const A=D.all,M=A.matrix[HK],mm=A.multiple[HK],B=mm.bonferroni_t;
+ const short={'TTF 10:00→close':'10:00→close','TTF close-to-close':'Close-to-close','THE day on day':'THE','PEG day on day':'PEG','PVB within-day − day-ahead':'PVB WD−DA','PVB last trade − day-ahead':'PVB last−DA','THE next day':'THE','PEG next day':'PEG','PVB day-ahead next day':'PVB DA','THE buys (pp)':'THE','NaTran buys (pp)':'NaTran','Enagás buys (pp)':'Enagás','GTS buys (pp)':'GTS','NBP day on day':'NBP','NBP next day':'NBP','National Gas buys (pp)':'National Gas'};
+ const grp=[['TTF front-month',2],['Hub price, same gas day',5],['Next gas day',4],['Grid operator buys gas',5]];
+ const col=t=>{if(t==null)return 'transparent';const a=Math.min(Math.abs(t)/4,1)*65;return `color-mix(in oklab,${t>0?'var(--s2)':'var(--s1)'} ${a.toFixed(0)}%,var(--p2))`;};
+ let h=`<thead><tr><th></th>${grp.map(([n,k])=>`<th colspan="${k}" style="border-bottom:1px solid var(--ln)">${n}</th>`).join('')}</tr><tr><th class="rl">Signal from</th>${A.cols.map(c=>`<th>${short[c]||c}</th>`).join('')}</tr></thead><tbody>`;
+ A.rows.forEach(r=>{h+=`<tr><td class="rn"${r==='eu'?' style="font-weight:800"':''}>${A.names[r]}</td>`;A.cols.forEach(c=>{const v=M[r][c];h+=v?`<td class="c${Math.abs(v.t)>=B?' sig':''}" style="background:${col(v.t)}" data-r="${r}" data-c="${c}">${sg(v.t,1)}</td>`:`<td class="c mut" style="background:var(--p2);opacity:.5">–</td>`;});h+='</tr>';});
+ $('hm').innerHTML=h+'</tbody>';$('bonf').textContent=f(B,1);
+ $('hmcount').textContent=`· ${mm.above_2} of ${mm.tests} tests have |t| > 2; chance alone would give about ${f(mm.expected_above_2)}`;
+ const tp=$('tip8'),w=$('hmwrap');
+ w.querySelectorAll('td.c[data-r]').forEach(td=>{td.onmousemove=e=>{const v=M[td.dataset.r][td.dataset.c],k=A.kinds[td.dataset.c];let s=`${A.names[td.dataset.r]} → ${td.dataset.c}: ${sg(v.per_sd,k==='sys'?1:2)} ${k==='sys'?'pp':'€/MWh'} per 1 SD, t ${sg(v.t,1)}, ${f(v.n)} days`;if(v.hit!=null)s+=` · rule ${f(v.hit*100)}% hit, ${sg(v.pnl,2)} €/MWh (t ${sg(v.t_pnl,1)})`;
+  const b=w.getBoundingClientRect();tp.textContent=s;tp.style.display='block';tp.style.left=Math.max(0,Math.min(e.clientX-b.left+w.scrollLeft+12,w.scrollWidth-tp.offsetWidth-4))+'px';tp.style.top=(e.clientY-b.top-40)+'px';};td.onmouseleave=()=>tp.style.display='none';});
+ const ex=A.intraday_countries.map(c=>A.names[c]).join(', ');
+ $('hmnote').textContent=HK==='intraday'?`Intraday forecast updates exist for ${ex}. The Netherlands' "intraday" series is a copy of day-ahead, and Italy's tracks actual output worse than its day-ahead forecast, so both are left out. The archive may hold later updates than a trader saw at 10:00.`:HK==='wholeday'?'The whole-day shortfall is only known after the gas day ends: it shows how big the true effect is, not what a trader could act on.':`Clearing the strict bar at 10:00: a Dutch shortfall makes THE less likely to buy (t ${sg(M.nl['THE buys (pp)'].t,1)}); a UK shortfall, and the Europe total it dominates, make National Gas more likely to buy (t ${sg(M.uk['National Gas buys (pp)'].t,1)} and ${sg(M.eu['National Gas buys (pp)'].t,1)}). No trading rule makes money after costs once chance is allowed for.`;}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{HK=b.dataset.k;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(D)hmFill();});
+const T=(o)=>o?sg(o.t,1):'–';
+function fill(){const C=D.countries,E=D.europe,H=E.hubs,ND=D.nextday,sd=ND.signal_sd_gwh,RB=D.robust;
+ const order=Object.keys(C).sort((a,b)=>C[b].gas_share-C[a].gas_share);
+ const NDA=ND.tests['ES day-ahead D+1 minus D'];
+ $('figs').innerHTML=`<div class="fg"><b>${f(C.it.gas_share*100)}%</b><span>of a renewables shortfall filled by gas plants in Italy, against ${f(C.de.gas_share*100)}% in Germany</span></div><div class="fg"><b>±${f(E.extra_gas_sd_gwh)} GWh</b><span>typical daily swing in Europe's extra gas burn from forecast misses</span></div><div class="fg key"><b>+€${f(H.PEG.dpx.b*sd,2)}</b><span>per MWh on the French gas price after a typical Europe-wide miss (t = ${f(H.PEG.dpx.t,1)})</span></div><div class="fg"><b>≈ €0</b><span>per MWh earned by a simple daily trading rule after costs (${f(NDA.hit*100)}% of trades right)</span></div>`;
+ $('answer').innerHTML=`The physical link is solid. Gas plants make up ${f(C.it.gas_share*100)}% of a renewables shortfall in Italy, ${f(C.uk.gas_share*100)}% of a wind shortfall in the UK, about a third in Spain, Belgium and the Netherlands, and ${f(C.de.gas_share*100)}% in Germany. The misses add up to a typical ±${f(E.extra_gas_sd_gwh)} GWh of gas a day across Europe, most of it from the UK. Part of each day's miss is visible by 10:00. The UK and German grids run short on shortfall days, while the Dutch grid runs long. <b>The UK is the one market where a country's own miss moves its own gas price: NBP rises about €${f(C.uk.market.dpx.b,2)}/MWh per GW (t ${f(C.uk.market.dpx.t,1)}). Elsewhere only Europe's misses added together move prices, about €${f(H.PEG.dpx.b*sd,2)}/MWh on a typical day (t ≈ ${f(H.PEG.dpx.t,1)}).</b> Both effects are real but smaller than the cost of trading. On daily data there is no trade; any edge would be within the day, in the first hours after the data lands.`;
+ const other=c=>{const s=Object.entries(C[c].shares).filter(([k])=>k!=='Gas').sort((a,b)=>b[1].b-a[1].b)[0];return s?`${s[0].toLowerCase()} ${f(s[1].b*100)}%`:'–';};
+ $('ctab').innerHTML=`<thead><tr><th>Country</th><th style="min-width:170px">Share filled by gas plants</th><th>Next largest source</th><th class="n">Extra gas burn, typical day</th></tr></thead><tbody>${order.map(c=>{const x=C[c];return `<tr><td>${x.name}</td><td><div style="display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center"><div style="height:14px;background:var(--p2);border-radius:4px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--s1);width:${Math.max(x.gas_share,0)*100}%"></i></div><b style="text-align:right">${f(x.gas_share*100)}%</b></div></td><td>${other(c)}</td><td class="n">±${f(x.extra_gas_sd_gwh)} GWh</td></tr>`;}).join('')}<tr><td><b>Europe total</b></td><td></td><td></td><td class="n"><b>±${f(E.extra_gas_sd_gwh)} GWh</b></td></tr></tbody>`;
+ $('cnote').textContent=`All gas shares stand far above noise (t above 15). If every country missed in the same direction, the Europe total would swing ±${f(E.sum_of_country_sd)} GWh; it swings ±${f(E.extra_gas_sd_gwh)} because misses in different countries are barely related (average correlation ${f(E.avg_pair_corr,2)}) and partly cancel. The UK's figure covers wind only, since most UK solar is not metered. Italy's figures may be overstated; see Appendix B.`;
+ $('v12').innerHTML=`<b>Verdict:</b> the link holds everywhere. Where gas is the main flexible fleet, it takes most of the miss; elsewhere imports, coal or hydro do.`;
+ $('ttab').innerHTML=`<thead><tr><th>Country</th><th class="n">Assuming 06–10 known</th><th class="n">What is really known (06–09)</th></tr></thead><tbody>${order.map(c=>`<tr><td>${C[c].name}</td><td class="n mut">${f(C[c].persistence_naive,2)}</td><td class="n"><b>${f(C[c].persistence,2)}</b></td></tr>`).join('')}</tbody>`;
+ $('v3').innerHTML=`<b>Verdict:</b> partly. The morning is a useful but noisy guide to the rest of the day: strongest in the UK (${f(C.uk.persistence,2)}), where weather fronts move slowly over a single wind fleet, weakest in the Netherlands.`;
+ const G=[['uk','United Kingdom','National Gas'],['de','Germany','THE'],['fr','France','NaTran'],['es','Spain','Enagás']];const NL=D.nl.daily;
+ const row=(n,op,pb,b,ps,s)=>`<tr><td>${n}</td><td>${op}</td><td class="n">${f(pb*100,pb<.1?1:0)}% of days</td><td class="n">${sg(b.b,1)} pp (t ${sg(b.t,1)})</td><td class="n">${f(ps*100,ps<.1?1:0)}% of days</td><td class="n">${sg(s.b,1)} pp (t ${sg(s.t,1)})</td></tr>`;
+ $('gtab').innerHTML=`<thead><tr><th>Country</th><th>Operator</th><th class="n">Buys gas on</th><th class="n">Change per GW</th><th class="n">Sells gas on</th><th class="n">Change per GW</th></tr></thead><tbody>${G.map(([c,n,op])=>{const m=C[c].market;return row(n,op,m.p_buy,m.buy,m.p_sell,m.sell);}).join('')}${row('Netherlands','GTS',NL.buy_days/NL.days,NL.tests.s_obs.buy,NL.sell_days/NL.days,NL.tests.s_obs.sell)}</tbody>`;
+ const Q=D.the.by_quintile,tp=$('tip4'),w=$('qwrap');
+ $('qbars').innerHTML=Q.map(q=>`<div class="qb"><span>${q.q}<br><span class="small mut">avg ${sg(q.s_obs,1)} GW</span></span><div class="pr">${[['bought gas',q.p_any_buy,'var(--s1)'],['only sold gas',q.p_sell_only,'var(--s2)']].map(([n,v,c])=>`<div class="row" data-t="${q.q}, ${q.days} days: THE ${n} on ${f(v*100,1)}%"><div class="tr"><i style="width:${v*100}%;background:${c}"></i></div><span class="v">${f(v*100)}%</span></div>`).join('')}</div></div>`).join('');
+ w.querySelectorAll('.row').forEach(r=>{r.onmousemove=e=>{const b=w.getBoundingClientRect();tp.textContent=r.dataset.t;tp.style.display='block';tp.style.left=Math.min(e.clientX-b.left+12,b.width-tp.offsetWidth)+'px';tp.style.top=(e.clientY-b.top-34)+'px';};r.onmouseleave=()=>tp.style.display='none';});
+ const UK=C.uk.market,tp2=$('tip9'),w2=$('qwrap2');
+ $('qbars2').innerHTML=UK.by_quintile.map(q=>`<div class="qb"><span>${q.q}<br><span class="small mut">avg ${sg(q.s_obs,1)} GW</span></span><div class="pr">${[['bought gas',q.p_buy,'var(--s1)'],['sold gas',q.p_sell,'var(--s2)']].map(([n,v,c])=>`<div class="row" data-t="${q.q}, ${q.days} days: National Gas ${n} on ${f(v*100,1)}%"><div class="tr"><i style="width:${v*100}%;background:${c}"></i></div><span class="v">${f(v*100)}%</span></div>`).join('')}</div></div>`).join('');
+ w2.querySelectorAll('.row').forEach(r=>{r.onmousemove=e=>{const b=w2.getBoundingClientRect();tp2.textContent=r.dataset.t;tp2.style.display='block';tp2.style.left=Math.min(e.clientX-b.left+12,b.width-tp2.offsetWidth)+'px';tp2.style.top=(e.clientY-b.top-34)+'px';};r.onmouseleave=()=>tp2.style.display='none';});
+ const q0=UK.by_quintile[0],q4=UK.by_quintile[4];
+ $('uknote').innerHTML=`On the windiest-surplus fifth of days National Gas buys on ${f(q0.p_buy*100)}% and sells on ${f(q0.p_sell*100)}%; on the biggest-shortfall fifth it buys on ${f(q4.p_buy*100)}% and sells on ${f(q4.p_sell*100)}%. Each GW of 10:00 shortfall adds ${sg(UK.buy.b,1)} pp to the chance it buys (t ${sg(UK.buy.t,1)}), clear of the strict bar for the number of tests run. Nearly all its trades happen in the last twelve hours of the gas day, mostly the final six: the UK grid leaves shippers to balance themselves through the day and steps in late.`;
+ const Hh=D.nl.hourly,nlt=D.all.matrix.morning.nl['THE buys (pp)'];$('nlfrom').textContent=Hh.period[0].slice(0,10);
+ $('nlnote').innerHTML=`In the Netherlands the physics says each missing GW should pull the grid about ${f(-Hh.expected_gwh_per_gw_h,1)} GWh short every hour. Over the month GTS publishes, the measured effect is ${sg(Hh.d_sbs_on_short.b,2)} GWh (t ${sg(Hh.d_sbs_on_short.t,1)}): Dutch shippers rebalance within the hour. Over four years GTS is <i>less</i> likely to buy gas on shortfall days (${sg(NL.tests.day_short.buy.b,1)} pp per GW of whole-day shortfall, t ${sg(NL.tests.day_short.buy.t,1)}), and a Dutch shortfall also makes Germany's THE less likely to buy (t ${sg(nlt.t,1)}), the strongest single result in this note. I do not know the mechanism. One candidate: gas-plant operators buy within-day gas as soon as they are dispatched, often more than they burn, leaving the grid long.`;
+ $('v4').innerHTML=`<b>Verdict:</b> yes, but not uniformly. The UK and German grids run short on their own shortfall days, the UK most clearly; the Dutch grid runs long, and on Dutch shortfall days THE buys less too. France and Spain show nothing clear, but their operators step in on few days.`;
+ $('esd').textContent=f(sd);
+ const de=C.de.market,fr=C.fr.market,es=C.es.market,uk=C.uk.market,N=ND.tests;
+ const rows=[['One country, per GW of its own shortfall','Germany → THE price','de',de.dpx,3,'€/MWh'],['','France → PEG price','fr',fr.dpx,3,'€/MWh'],['','Spain → within-day minus day-ahead price','es',es.wd_minus_da,3,'€/MWh'],['','UK → NBP price','uk',uk.dpx,3,'€/MWh'],
+  ['Europe total, per typical day','THE price','',{b:H.THE.dpx.b*sd,t:H.THE.dpx.t},2,'€/MWh'],['','PEG price','',{b:H.PEG.dpx.b*sd,t:H.PEG.dpx.t},2,'€/MWh'],['','Spain: within-day minus day-ahead price','',{b:H.PVB.wd_minus_da.b*sd,t:H.PVB.wd_minus_da.t},2,'€/MWh'],['','NBP price','',{b:H.NBP.dpx.b*sd,t:H.NBP.dpx.t},2,'€/MWh'],
+  ['Europe total, next gas day','Spain day-ahead price','',{b:N['ES day-ahead D+1 minus D'].per_sd,t:N['ES day-ahead D+1 minus D'].t},2,'€/MWh'],['','THE price','',{b:N['DE THE D+1 minus D'].per_sd,t:N['DE THE D+1 minus D'].t},2,'€/MWh'],['','PEG price','',{b:N['FR PEG D+1 minus D'].per_sd,t:N['FR PEG D+1 minus D'].t},2,'€/MWh'],['','NBP price','',{b:N['UK NBP D+1 minus D'].per_sd,t:N['UK NBP D+1 minus D'].t},2,'€/MWh']];
+ $('ptab').innerHTML=`<thead><tr><th>Signal</th><th>Price change</th><th class="n">Effect</th><th class="n">t</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="mut small">${r[0]}</td><td>${r[1]}</td><td class="n">${sg(r[3].b,r[4])} ${r[5]}</td><td class="n"${Math.abs(r[3].t)>=3?' style="font-weight:800"':''}>${sg(r[3].t,1)}</td></tr>`).join('')}</tbody>`;
+ const a=RB['PEG:dpx'],b=RB['PVB:wd_minus_da'],cell=v=>v?`${sg(v[0],2)} (t ${sg(v[1],1)})`:'–';
+ const chk=[['All gas days','all'],['Winter (Oct–Mar)','winter'],['Summer (Apr–Sep)','summer'],['2023','2023'],['2024','2024'],['2025','2025'],['2026','2026'],['Weekday effects removed','weekday_adj'],['Most extreme 2% of days dropped','trim1pct']];
+ $('rtab').innerHTML=`<thead><tr><th>Check</th><th class="n">PEG price</th><th class="n">Spain within-day − day-ahead</th></tr></thead><tbody>${chk.map(([n,k])=>`<tr><td>${n}</td><td class="n">${cell(a[k])}</td><td class="n">${cell(b[k])}</td></tr>`).join('')}${['uk','es','it','de'].map(c=>`<tr><td>Without ${C[c].name}</td><td class="n">t ${sg(a['without_'+c],1)}</td><td class="n">t ${sg(b['without_'+c],1)}</td></tr>`).join('')}</tbody>`;
+ $('v5').innerHTML=`<b>Verdict:</b> yes, but small: in the UK on its own, and elsewhere only at European scale. The Europe-wide effect is stronger in winter, positive in three of four years, absent in 2025, and survives dropping any single country. Because the UK makes up most of the Europe total, the French and Spanish results are stronger without it (PEG t ${sg(RB['PEG:dpx'].without_uk,1)}).`;
+ $('ncost').textContent=f(ND.cost,2);$('pc').textContent=f(E.avg_pair_corr,2);
+ const S=[['ES day-ahead D+1 minus D','Spain day-ahead','var(--s1)'],['DE THE D+1 minus D','THE','var(--s2)'],['UK NBP D+1 minus D','NBP','var(--ink)']];
+ $('nleg').innerHTML=S.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}: ${f(N[k].hit*100)}% right, ${sg(N[k].mean_pnl,2)} €/MWh per trade</span>`).join('');
+ const NB=N['UK NBP D+1 minus D'],TT=D.all.matrix.morning.eu['TTF 10:00→close'];
+ $('nbphit').textContent=f(NB.hit*100)+'%';$('nbppnl').textContent=sg(NB.mean_pnl,2)+' €';$('nbpt').textContent=sg(NB.t_pnl,1);
+ $('ttfl').textContent=`${f(TT.hit*100)}% and ${sg(TT.pnl,2)} €/MWh (t ${sg(TT.t_pnl,1)})`;
+ $('v6').innerHTML=`<b>Verdict:</b> no, not on daily public data. The signal is real but smaller than costs; the next test needs within-day prices.`;
+ $('nh').textContent=f(D.hours);
+ hmFill();}
+function draw(){if(!D)return;
+ const p1=D.daily.filter(r=>r[1]!==null&&r[2]!==null).map(r=>[r[1],r[2],r[0]]);
+ scatter($('sc1'),$('tip1'),p1,{c:'var(--s1)',r:D.persistence.corr_obs_rest,xl:'Shortfall 06:00–09:00, GW',yl:'Shortfall 10:00–22:00, GW',tx:p=>`morning ${sg(p[0],1)} GW, rest of day ${sg(p[1],1)} GW`});
+ const N=D.nextday.tests;line($('ncum'),$('tip5'),[{n:'Spain DA',c:'var(--s1)',pts:N['ES day-ahead D+1 minus D'].curve},{n:'THE',c:'var(--s2)',pts:N['DE THE D+1 minus D'].curve},{n:'NBP',c:'var(--ink)',pts:N['UK NBP D+1 minus D'].curve}]);
+ const S=D.nl.hourly.series;ts($('nl1'),$('tip6'),S.map(r=>[r[0],r[1]]),{c:'var(--s1)',n:'Grid position',u:'GWh'});ts($('nl2'),$('tip7'),S.map(r=>[r[0],r[2]]),{c:'var(--s2)',n:'Shortfall',u:'GW',axis:true});}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(j=>{D=j;fill();draw();}).catch(e=>{$('err').textContent='Could not load data.json: '+e.message;});
+const ro=new ResizeObserver(()=>draw());['sc1','ncum','nl1','nl2'].forEach(id=>ro.observe($(id)));
+}
+</script>
+</body>
+</html>

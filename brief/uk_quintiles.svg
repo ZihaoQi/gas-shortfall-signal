@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="245.860547pt" height="179.331014pt" viewBox="0 0 245.860547 179.331014" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T14:53:13.022451</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 179.331014 
+L 245.860547 179.331014 
+L 245.860547 0 
+L 0 0 
+L 0 179.331014 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 37.589063 153.80328 
+L 238.469063 153.80328 
+L 238.469063 20.74728 
+L 37.589063 20.74728 
+L 37.589063 153.80328 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(48.842828 162.658749)">Biggest</text>
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(49.395367 170.65328)">surplus</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="99.824422" y="162.785311" transform="rotate(-0 99.824422 162.785311)">Surplus</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="138.029063" y="162.658749" transform="rotate(-0 138.029063 162.658749)">Neutral</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="176.233703" y="162.658749" transform="rotate(-0 176.233703 162.658749)">Shortfall</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(201.66139 162.658749)">Biggest</text>
+      <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(201.107094 170.65328)">shortfall</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6">
+      <path d="M 37.589063 153.80328 
+L 238.469063 153.80328 
+" clip-path="url(#p99f6e93783)" style="fill: none; stroke: #e3e7ea; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7"/>
+     <g id="text_6">
+      <text style="fill: #5d6873; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="34.089063" y="156.481014" transform="rotate(-0 34.089063 156.481014)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <path d="M 37.589063 94.66728 
+L 238.469063 94.66728 
+" clip-path="url(#p99f6e93783)" style="fill: none; stroke: #e3e7ea; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9"/>
+     <g id="text_7">
+      <text style="fill: #5d6873; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="34.089063" y="97.345014" transform="rotate(-0 34.089063 97.345014)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_10">
+      <path d="M 37.589063 35.53128 
+L 238.469063 35.53128 
+" clip-path="url(#p99f6e93783)" style="fill: none; stroke: #e3e7ea; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11"/>
+     <g id="text_8">
+      <text style="fill: #5d6873; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="34.089063" y="38.209014" transform="rotate(-0 34.089063 38.209014)">40%</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="fill: #5d6873; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="12.682031" y="87.27528" transform="rotate(-90 12.682031 87.27528)">Share of gas days</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 46.719972 153.80328 
+L 61.237735 153.80328 
+L 61.237735 79.625719 
+L 46.719972 79.625719 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 84.924612 153.80328 
+L 99.442376 153.80328 
+L 99.442376 68.293036 
+L 84.924612 68.293036 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 123.129253 153.80328 
+L 137.647016 153.80328 
+L 137.647016 67.262792 
+L 123.129253 67.262792 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 161.333893 153.80328 
+L 175.851657 153.80328 
+L 175.851657 55.930109 
+L 161.333893 55.930109 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 199.538534 153.80328 
+L 214.056297 153.80328 
+L 214.056297 40.476451 
+L 199.538534 40.476451 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 62.001828 153.80328 
+L 76.519591 153.80328 
+L 76.519591 51.809134 
+L 62.001828 51.809134 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 100.206468 153.80328 
+L 114.724232 153.80328 
+L 114.724232 63.141817 
+L 100.206468 63.141817 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 138.411109 153.80328 
+L 152.928872 153.80328 
+L 152.928872 68.293036 
+L 138.411109 68.293036 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 176.615749 153.80328 
+L 191.133513 153.80328 
+L 191.133513 54.899865 
+L 176.615749 54.899865 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 214.82039 153.80328 
+L 229.338153 153.80328 
+L 229.338153 82.716451 
+L 214.82039 82.716451 
+z
+" clip-path="url(#p99f6e93783)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 37.589063 153.80328 
+L 238.469063 153.80328 
+" style="fill: none; stroke: #e3e7ea; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_10">
+    <text style="fill: #101418; font: 700 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="54.3609" y="77.260279" transform="rotate(-0 54.3609 77.260279)">25%</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #101418; font: 700 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="68.878663" y="49.443694" transform="rotate(-0 68.878663 49.443694)">34%</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #101418; font: 700 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="207.179462" y="38.111011" transform="rotate(-0 207.179462 38.111011)">38%</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #101418; font: 700 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="221.697225" y="80.351011" transform="rotate(-0 221.697225 80.351011)">24%</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_14">
+     <path d="M 44.339063 15.682031 
+L 51.839063 15.682031 
+L 51.839063 10.432031 
+L 44.339063 10.432031 
+z
+" style="fill: #257de0"/>
+    </g>
+    <g id="text_14">
+     <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="57.839063" y="15.682031" transform="rotate(-0 57.839063 15.682031)">National Gas bought gas</text>
+    </g>
+    <g id="patch_15">
+     <path d="M 148.545703 15.682031 
+L 156.045703 15.682031 
+L 156.045703 10.432031 
+L 148.545703 10.432031 
+z
+" style="fill: #f47230"/>
+    </g>
+    <g id="text_15">
+     <text style="fill: #101418; font: 7.5px 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="162.045703" y="15.682031" transform="rotate(-0 162.045703 15.682031)">National Gas sold gas</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p99f6e93783">
+   <rect x="37.589063" y="20.74728" width="200.88" height="133.056"/>
+  </clipPath>
+ </defs>
+</svg>
