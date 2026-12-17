@@ -5,7 +5,7 @@ fill part of the gap and burn gas nobody bought the day before. This project fol
 public data (2023–2026) for **9 European power markets and 5 gas grid operators**. It asks whether the miss shows up
 in gas grids and hub prices early enough for a short-term gas trader to act on it.
 
-**[Interactive report](https://YOUR-USERNAME.github.io/gas-shortfall-signal/)** ·
+**[Interactive report](https://zihaoqi.github.io/gas-shortfall-signal/)** ·
 **[Two-page brief (PDF)](brief/gas-shortfall-signal-brief.pdf)**
 
 ## Key findings
